@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>不動産査定シミュレーター (RU/RUB)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { font-family: 'Inter', 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+        .slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #2563eb;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4 md:p-10 text-gray-900">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-gray-300 pb-6">
+            <div>
+                <h1 class="text-4xl font-black text-gray-900 tracking-tighter uppercase italic">Pro-Valuation <span class="text-blue-600 font-normal italic">v3.1 RUB</span></h1>
+                <p class="text-gray-500 font-medium tracking-tight">高度な多角的補正アルゴリズム / Продвинутый алгоритм оценки недвижимости</p>
+            </div>
+            <div class="text-right text-xs text-gray-400 font-mono">
+                CURRENCY: RUB (₽)<br>
+                LANGS: JP / RU
+            </div>
+        </header>
+
+        <div class="grid lg:grid-cols-12 gap-8">
+            <!-- 左側：詳細入力フォーム -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- 基本情報セクション -->
+                <section class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-bold mb-5 flex items-center text-blue-600">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                        基本物件情報 / Основная информация
+                    </h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">エリア / Регион</label>
+                            <select id="city" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold">
+                                <option value="750000">東京23区内 / Токио (23 района)</option>
+                                <option value="500000">横浜市 / Йокогама</option>
+                                <option value="400000">さいたま市 / Сайтама</option>
+                                <option value="370000">千葉市 / Тиバ</option>
+                                <option value="280000">郊外エリア / Пригород</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">面積 / Площадь (㎡)</label>
+                            <input type="number" id="area" value="70" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-bold">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">築年数 / Возраст: <span id="ageLabel" class="text-blue-600 text-sm">5</span>年 (лет)</label>
+                            <input type="range" id="age" min="0" max="60" value="5" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600 slider-thumb">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 建物・権利セクション -->
+                <section class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-bold mb-5 flex items-center text-blue-600">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                        構造・権利 / Конструкция и Права
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">建物構造 / Тип строения</label>
+                            <select id="structure" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none">
+                                <option value="1.15">SRC (Сталь и бетон)</option>
+                                <option value="1.10" selected>RC (Железобетон)</option>
+                                <option value="1.00">S造 (Сталь)</option>
+                                <option value="0.85">木造 (Дерево)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">土地権利 / Права на землю</label>
+                            <select id="rights" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none">
+                                <option value="1.00" selected>所有権 (Собственность)</option>
+                                <option value="0.70">借地権 (Аренда земли)</option>
+                                <option value="0.60">定期借地権 (Срочная аренда)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">所在階 / Этаж</label>
+                            <select id="floor" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl outline-none">
+                                <option value="0.95">1階 / 1-й этаж</option>
+                                <option value="1.00" selected>中層階 / Средние этажи</option>
+                                <option value="1.08">高層階 / Высокие этажи</option>
+                                <option value="1.25">最上階 / Пентхаус</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">駅徒歩 / До метро (мин)</label>
+                            <input type="number" id="distance" value="5" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 価値加算要素セクション -->
+                <section class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-bold mb-5 flex items-center text-blue-600">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        加算要素 / Дополнительные факторы
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-4 text-[13px]">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="font-bold text-gray-600 leading-tight">リフォーム / Ремонт</span>
+                            <input type="checkbox" id="reno" value="1.15" class="w-5 h-5 accent-blue-600">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="font-bold text-gray-600 leading-tight">南・角部屋 / Юг・Угол</span>
+                            <input type="checkbox" id="corner" value="1.08" class="w-5 h-5 accent-blue-600">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="font-bold text-gray-600 leading-tight">ペット可 / Животные</span>
+                            <input type="checkbox" id="pet" value="1.03" class="w-5 h-5 accent-blue-600">
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <span class="font-bold text-gray-600 leading-tight">施設充実 / Удобства</span>
+                            <input type="checkbox" id="facility" value="1.05" class="w-5 h-5 accent-blue-600">
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 右側：結果表示 -->
+            <div class="lg:col-span-5 space-y-6">
+                <!-- 価格表示カード -->
+                <div class="bg-gray-900 p-8 rounded-[2rem] shadow-2xl text-white relative overflow-hidden border-b-8 border-blue-600">
+                    <div class="relative z-10">
+                        <span class="text-[10px] font-bold tracking-widest uppercase mb-4 inline-block text-blue-400">
+                            Market Valuation / Рыночная стоимость
+                        </span>
+                        <div id="totalPrice" class="text-5xl md:text-6xl font-black mb-4 tracking-tighter">0 ₽</div>
+                        <div class="h-1.5 w-full bg-white/10 rounded-full mb-4">
+                            <div id="gauge" class="h-full bg-blue-500 rounded-full transition-all duration-700" style="width: 50%"></div>
+                        </div>
+                        <div class="flex justify-between text-[9px] font-bold text-gray-500 uppercase tracking-wide">
+                            <span>Conservative / Консервативно</span>
+                            <span>Aggressive / Оптимистично</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 明細パネル -->
+                <div class="bg-white p-8 rounded-[2rem] shadow-sm border border-gray-200">
+                    <h3 class="text-xs font-black mb-6 text-gray-400 uppercase tracking-widest border-b pb-4">
+                        Price Breakdown / Детализация
+                    </h3>
+                    <div id="details" class="space-y-4">
+                        <!-- JSで動的に挿入 -->
+                    </div>
+                </div>
+
+                <!-- アドバイス表示 -->
+                <div id="adviceBox" class="p-6 rounded-[2rem] bg-indigo-50 border border-indigo-100 hidden">
+                    <h4 class="text-indigo-900 font-bold text-sm mb-2 flex items-center italic">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20"><path d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"></path></svg>
+                        Professional Insight / Аналитика
+                    </h4>
+                    <p id="adviceText" class="text-indigo-800 text-xs leading-relaxed font-medium"></p>
+                </div>
+
+                <!-- 計算式 (エンジニア用) -->
+                <div class="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                    <div class="text-[9px] text-gray-400 font-mono mb-1 uppercase">Algorithm Log (RUB Base)</div>
+                    <div id="formula" class="text-[9px] font-mono text-gray-400 break-all leading-tight"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const inputIds = ['city', 'area', 'age', 'distance', 'structure', 'rights', 'floor', 'reno', 'corner', 'pet', 'facility'];
+        
+        function calculate() {
+            const cityPrice = parseFloat(document.getElementById('city').value);
+            const area = parseFloat(document.getElementById('area').value) || 0;
+            const age = parseInt(document.getElementById('age').value);
+            const distance = parseInt(document.getElementById('distance').value) || 0;
+            const structureFactor = parseFloat(document.getElementById('structure').value);
+            const rightsFactor = parseFloat(document.getElementById('rights').value);
+            const floorFactor = parseFloat(document.getElementById('floor').value);
+            
+            const renoFactor = document.getElementById('reno').checked ? parseFloat(document.getElementById('reno').value) : 1.0;
+            const cornerFactor = document.getElementById('corner').checked ? parseFloat(document.getElementById('corner').value) : 1.0;
+            const petFactor = document.getElementById('pet').checked ? parseFloat(document.getElementById('pet').value) : 1.0;
+            const facilityFactor = document.getElementById('facility').checked ? parseFloat(document.getElementById('facility').value) : 1.0;
+
+            document.getElementById('ageLabel').innerText = age;
+
+            // 築年数係数
+            let ageFactor = 0.65;
+            if (age <= 3) ageFactor = 1.20;
+            else if (age <= 10) ageFactor = 1.00;
+            else if (age <= 20) ageFactor = 0.85;
+            else if (age <= 30) ageFactor = 0.75;
+
+            // 駅距離係数
+            let distFactor = 0.70;
+            if (distance <= 3) distFactor = 1.30;
+            else if (distance <= 7) distFactor = 1.10;
+            else if (distance <= 10) distFactor = 1.00;
+            else if (distance <= 15) distFactor = 0.85;
+
+            const combinedFactor = ageFactor * distFactor * structureFactor * rightsFactor * floorFactor * renoFactor * cornerFactor * petFactor * facilityFactor;
+            const total = area * cityPrice * combinedFactor;
+
+            // 価格表示 (RUB)
+            document.getElementById('totalPrice').innerText = new Intl.NumberFormat('ru-RU', { 
+                style: 'currency', currency: 'RUB', maximumFractionDigits: 0 
+            }).format(total);
+
+            // 明細
+            const details = [
+                { label: '単価 / Цена за ㎡', val: `${cityPrice.toLocaleString()} ₽` },
+                { label: '築年数 / Возраст', val: `× ${ageFactor.toFixed(2)}` },
+                { label: '距離 / Дистанция', val: `× ${distFactor.toFixed(2)}` },
+                { label: '構造・階 / Тип и Этаж', val: `× ${(structureFactor * floorFactor).toFixed(2)}` },
+                { label: '権利・他 / Права и др.', val: `× ${(rightsFactor * renoFactor * cornerFactor * petFactor * facilityFactor).toFixed(2)}` }
+            ];
+
+            document.getElementById('details').innerHTML = details.map(d => `
+                <div class="flex justify-between items-center border-b border-gray-50 pb-2">
+                    <span class="text-[10px] font-bold text-gray-500 uppercase">${d.label}</span>
+                    <span class="font-black text-gray-800">${d.val}</span>
+                </div>
+            `).join('');
+
+            // 数式表示
+            document.getElementById('formula').innerText = `CALC(RUB): ${area} * ${cityPrice} * ${ageFactor} * ${distFactor} * ${structureFactor} * ${rightsFactor} * ${floorFactor} * ${renoFactor} * ${cornerFactor} * ${petFactor} * ${facilityFactor}`;
+
+            // ゲージ演出
+            const gaugeWidth = Math.min(Math.max((combinedFactor / 2) * 100, 10), 100);
+            document.getElementById('gauge').style.width = gaugeWidth + '%';
+
+            // アドバイス表示
+            const adviceBox = document.getElementById('adviceBox');
+            const adviceText = document.getElementById('adviceText');
+            
+            if (age > 40 && rightsFactor < 1.0) {
+                adviceBox.classList.remove('hidden');
+                adviceText.innerHTML = "【注意】築古の借地権物件です。住宅ローンの審査が厳しくなる可能性があります。<br>Внимание: Старый объект на арендованной земле. Возможны трудности с ипотекой.";
+            } else if (renoFactor > 1.0) {
+                adviceBox.classList.remove('hidden');
+                adviceText.innerHTML = "【高評価】リフォーム済みのため、早期売却が期待できる魅力的な物件です。<br>Высокая оценка: Объект с ремонтом, ожидается быстрая продажа.";
+            } else if (distFactor > 1.2) {
+                adviceBox.classList.remove('hidden');
+                adviceText.innerHTML = "【資産性】圧倒的な駅近立地により、将来的な価値下落リスクが極めて低いです。<br>Ликвидность: Отличное расположение рядом с метро минимизирует риски потери стоимости.";
+            } else {
+                adviceBox.classList.add('hidden');
+            }
+        }
+
+        inputIds.forEach(id => {
+            document.getElementById(id).addEventListener('input', calculate);
+            document.getElementById(id).addEventListener('change', calculate);
+        });
+
+        calculate();
+    </script>
+</body>
+</html>
