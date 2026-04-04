@@ -130,6 +130,28 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- 印刷フォーム用：連絡先情報 -->
+                <section class="bg-white p-6 rounded-3xl shadow-sm border border-gray-200">
+                    <h2 class="text-lg font-bold mb-5 flex items-center text-blue-600">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M16 12H8m8 4H8m8-8H8m11 12H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2z"></path></svg>
+                        印刷フォーム連絡先 / Контактная информация для печати
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">担当者名 / Контактное лицо</label>
+                            <input type="text" id="contactName" placeholder="例: 山田 太郎" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">電話番号 / Телефон</label>
+                            <input type="text" id="contactPhone" placeholder="例: 090-1234-5678" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-[10px] font-black text-gray-400 uppercase mb-1">メール / Email</label>
+                            <input type="email" id="contactEmail" placeholder="例: demo@example.com" class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+                </section>
             </div>
 
             <!-- 右側：結果表示 -->
@@ -175,12 +197,43 @@
                     <div class="text-[9px] text-gray-400 font-mono mb-1 uppercase">Algorithm Log (RUB Base)</div>
                     <div id="formula" class="text-[9px] font-mono text-gray-400 break-all leading-tight"></div>
                 </div>
+
+                <!-- 印刷フォームプレビュー -->
+                <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-gray-200">
+                    <h3 class="text-xs font-black mb-4 text-gray-400 uppercase tracking-widest border-b pb-3">
+                        Print Form Preview / Печатная форма
+                    </h3>
+                    <div class="space-y-2 text-sm text-gray-700">
+                        <div class="flex justify-between gap-4">
+                            <span class="font-bold text-gray-500">査定価格</span>
+                            <span id="printTotal" class="font-black text-gray-900">0 ₽</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span class="font-bold text-gray-500">担当者名</span>
+                            <span id="printContactName" class="font-bold text-gray-900">-</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span class="font-bold text-gray-500">電話番号</span>
+                            <span id="printContactPhone" class="font-bold text-gray-900">-</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span class="font-bold text-gray-500">メール</span>
+                            <span id="printContactEmail" class="font-bold text-gray-900">-</span>
+                        </div>
+                        <div class="pt-2 text-[11px] text-gray-400">
+                            発行日時 / Дата: <span id="printIssuedAt">-</span>
+                        </div>
+                    </div>
+                    <button id="printBtn" type="button" class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2.5 rounded-xl transition">
+                        印刷する / Печать
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
     <script>
-        const inputIds = ['city', 'area', 'age', 'distance', 'structure', 'rights', 'floor', 'reno', 'corner', 'pet', 'facility'];
+        const inputIds = ['city', 'area', 'age', 'distance', 'structure', 'rights', 'floor', 'reno', 'corner', 'pet', 'facility', 'contactName', 'contactPhone', 'contactEmail'];
         
         function calculate() {
             const cityPrice = parseFloat(document.getElementById('city').value);
@@ -259,11 +312,28 @@
             } else {
                 adviceBox.classList.add('hidden');
             }
+
+            // 印刷フォーム用の連絡先情報を更新
+            const contactName = document.getElementById('contactName').value.trim();
+            const contactPhone = document.getElementById('contactPhone').value.trim();
+            const contactEmail = document.getElementById('contactEmail').value.trim();
+
+            document.getElementById('printTotal').textContent = new Intl.NumberFormat('ru-RU', {
+                style: 'currency', currency: 'RUB', maximumFractionDigits: 0
+            }).format(total);
+            document.getElementById('printContactName').textContent = contactName || '-';
+            document.getElementById('printContactPhone').textContent = contactPhone || '-';
+            document.getElementById('printContactEmail').textContent = contactEmail || '-';
+            document.getElementById('printIssuedAt').textContent = new Date().toLocaleString('ja-JP');
         }
 
         inputIds.forEach(id => {
             document.getElementById(id).addEventListener('input', calculate);
             document.getElementById(id).addEventListener('change', calculate);
+        });
+
+        document.getElementById('printBtn').addEventListener('click', () => {
+            window.print();
         });
 
         calculate();
